@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VÔ HẠN VỖ TAY — V12.1</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="danger-vignette"></div>
+
+  <!-- MAIN MENU -->
+  <div id="main-menu">
+    <div class="menu-card">
+      <h1>VÔ HẠN VỖ TAY</h1>
+      <p class="menu-sub">Đêm kinh hoàng tại Trường THPT — Thầy LVL &amp; Phó Hiệu Trưởng ĐĐQ</p>
+
+      <div id="avatar-grid" class="avatar-grid"></div>
+
+      <div class="diff-row">
+        <button id="btn-normal" class="diff-btn active" onclick="selectDifficulty('normal')">THƯỜNG</button>
+        <button id="btn-hard" class="diff-btn" onclick="selectDifficulty('hard')">KHÓ</button>
+      </div>
+
+      <div class="menu-actions">
+        <button class="btn-primary" onclick="startGame()">▶ BẮT ĐẦU (XEM CỐT TRUYỆN)</button>
+        <button class="btn-secondary" onclick="startDirectlyAtScene5()">⚡ VÀO THẲNG CẢNH 5 (SINH TỒN)</button>
+      </div>
+
+      <div class="controls-guide">
+        <span><b>WASD:</b> Di chuyển</span>
+        <span><b>Shift:</b> Chạy nhanh</span>
+        <span><b>Space:</b> Nhảy / Qua thoại</span>
+        <span><b>C:</b> Cúi êm</span>
+        <span><b>E:</b> Tương tác</span>
+        <span><b>Chuột Trái/Phải:</b> Dùi cui điện</span>
+        <span><b>F:</b> Đèn pin</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top-left">
+      <div class="stat-box">
+        <div id="player-role-badge">NHÂN VẬT: CÔ VOTHITHUHA</div>
+        <div class="stat-label">THỂ LỰC (SHIFT)</div>
+        <div class="stamina-bar"><div id="stamina-fill"></div></div>
+        <div id="stealth-status">Đi bộ</div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="obj-box">
+        <div class="obj-title">📌 NHIỆM VỤ HIỆN TẠI</div>
+        <div id="objective-text">Đang tải nhiệm vụ...</div>
+      </div>
+    </div>
+
+    <div id="interact-prompt" class="hidden">Nhấn <b>[E]</b>: Tương tác</div>
+    <div id="toast-msg" class="hidden"></div>
+
+    <div class="hud-bottom-left" id="inventory-bar">
+      <div class="inv-slot" id="slot-acid" title="Axit Ăn Mòn">🧪<span>Axit</span></div>
+      <div class="inv-slot" id="slot-card" title="Thẻ từ">🪪<span>Thẻ Từ</span></div>
+      <div class="inv-slot" id="slot-warehouse" title="Chìa Nhà Kho">🔑<span>Kho</span></div>
+      <div class="inv-slot" id="slot-bolt" title="Kìm Cộng Lực">✂️<span>Kìm</span></div>
+      <div class="inv-slot" id="slot-tankkey" title="Chìa Xe Tăng">🚜<span>Chìa Tăng</span></div>
+      <div class="inv-slot" id="slot-battery" title="Bình Ắc Quy">🔋<span>Ắc Quy</span></div>
+      <div class="inv-slot" id="slot-gas" title="Can Xăng">⛽<span>Xăng</span></div>
+      <div class="inv-slot" id="slot-shell" title="Đạn Pháo Giả">💣<span>Đạn Pháo</span></div>
+    </div>
+  </div>
+
+  <!-- HIỆU ỨNG CẢNH 3 & CẢNH 4 -->
+  <div id="split-screen-6" class="hidden">
+    <div id="cell-quy" class="split-cell"><span>QUÝ</span></div>
+    <div id="cell-tinh" class="split-cell"><span>TÌNH</span></div>
+    <div id="cell-nhien" class="split-cell"><span>NHIÊN</span></div>
+    <div id="cell-thach" class="split-cell"><span>THẠCH</span></div>
+    <div id="cell-huan" class="split-cell"><span>HUẤN</span></div>
+    <div id="cell-vu" class="split-cell"><span>VŨ</span></div>
+  </div>
+
+  <div id="domain-banner" class="hidden">
+    <div class="domain-sub">BÀNH TRƯỚNG LÃNH ĐỊA KÉP</div>
+    <div class="domain-title">VÔ HẠN VỖ TAY</div>
+  </div>
+
+  <!-- DIALOGUE / CUTSCENE BOX -->
+  <div id="dialogue-box" class="hidden">
+    <div id="dialogue-speaker">NHÂN VẬT</div>
+    <div id="dialogue-text">Nội dung hội thoại...</div>
+    <div class="dialogue-hint">Nhấn [Space] hoặc [Click chuột] để tiếp tục · [ESC] Bỏ qua</div>
+  </div>
+
+  <!-- COMPUTER PASSWORD MODAL -->
+  <div id="computer-modal" class="hidden">
+    <div class="modal-card">
+      <h2>💻 MÁY TÍNH CHỦ PHÒNG TIN HỌC (LẦU 3)</h2>
+      <p id="pc-hint">Nhập mật mã 4 chữ số tìm được trong Sổ Nhật Ký / Bảng Tin:</p>
+      <input id="pc-password-input" type="text" maxlength="4" placeholder="____" autocomplete="off" />
+      <div id="pc-error"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="submitComputerPassword()">MỞ KHÓA</button>
+        <button class="btn-secondary" onclick="closeComputerModal()">ĐÓNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen" class="hidden">
+    <div class="end-card">
+      <h1 id="end-title">KẾT THÚC</h1>
+      <p id="end-desc"></p>
+      <div class="end-actions">
+        <button id="btn-retry" class="btn-primary" onclick="retryGame()">↻ CHƠI LẠI CẢNH 5</button>
+        <button class="btn-secondary" onclick="location.reload()">🏠 VỀ MENU CHÍNH</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
